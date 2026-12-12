@@ -148,6 +148,7 @@ class MusicPlayerApp extends StatelessWidget {
             downloadService: downloadService,
             historyService: historyService,
             recentlyPlayedService: recentlyPlayedService,
+            libraryLoader: () => apiService.getSongs(),
           ),
         ),
         ChangeNotifierProxyProvider2<ApiService, PlayerService, StreamingService>(

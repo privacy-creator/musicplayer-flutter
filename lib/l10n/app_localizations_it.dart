@@ -89,6 +89,13 @@ class AppL10nIt extends AppL10n {
   String get playbackSection => 'Riproduzione';
 
   @override
+  String get shuffleContinueAll => 'Continua con tutti i brani';
+
+  @override
+  String get shuffleContinueAllSubtitle =>
+      'Quando la riproduzione casuale ha suonato tutti i brani di una categoria, continua con tutta la libreria';
+
+  @override
   String get crossfade => 'Crossfade';
 
   @override

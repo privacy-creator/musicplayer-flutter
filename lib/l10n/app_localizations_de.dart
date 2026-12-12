@@ -89,6 +89,13 @@ class AppL10nDe extends AppL10n {
   String get playbackSection => 'Wiedergabe';
 
   @override
+  String get shuffleContinueAll => 'Mit allen Titeln fortfahren';
+
+  @override
+  String get shuffleContinueAllSubtitle =>
+      'Wenn die Zufallswiedergabe alle Titel einer Kategorie gespielt hat, mit der ganzen Bibliothek weitermachen';
+
+  @override
   String get crossfade => 'Crossfade';
 
   @override

@@ -89,6 +89,13 @@ class AppL10nNl extends AppL10n {
   String get playbackSection => 'Afspelen';
 
   @override
+  String get shuffleContinueAll => 'Doorgaan met alle nummers';
+
+  @override
+  String get shuffleContinueAllSubtitle =>
+      'Als shuffle alle nummers uit een categorie heeft afgespeeld, ga verder met je hele bibliotheek';
+
+  @override
   String get crossfade => 'Crossfade';
 
   @override

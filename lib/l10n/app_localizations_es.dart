@@ -89,6 +89,13 @@ class AppL10nEs extends AppL10n {
   String get playbackSection => 'Reproducción';
 
   @override
+  String get shuffleContinueAll => 'Continuar con todas las canciones';
+
+  @override
+  String get shuffleContinueAllSubtitle =>
+      'Cuando el modo aleatorio haya reproducido todas las canciones de una categoría, continuar con toda tu biblioteca';
+
+  @override
   String get crossfade => 'Crossfade';
 
   @override

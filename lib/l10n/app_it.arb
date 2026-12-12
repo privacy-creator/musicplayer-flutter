@@ -33,6 +33,8 @@
   "tooltipSleepTimer": "Timer di spegnimento",
   "sleepTimerOff": "Disattiva timer",
   "playbackSection": "Riproduzione",
+  "shuffleContinueAll": "Continua con tutti i brani",
+  "shuffleContinueAllSubtitle": "Quando la riproduzione casuale ha suonato tutti i brani di una categoria, continua con tutta la libreria",
   "crossfade": "Crossfade",
   "crossfadeSubtitle": "Dissolve la fine di un brano e apre il successivo in dissolvenza",
   "crossfadeDuration": "Durata crossfade",

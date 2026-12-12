@@ -38,6 +38,8 @@
   "tooltipSleepTimer": "Sleep timer",
   "sleepTimerOff": "Turn off timer",
   "playbackSection": "Playback",
+  "shuffleContinueAll": "Continue with all songs",
+  "shuffleContinueAllSubtitle": "When shuffle has played every song in a category, continue with your whole library",
   "crossfade": "Crossfade",
   "crossfadeSubtitle": "Fade out the end of a track and fade in the next",
   "crossfadeDuration": "Crossfade duration",

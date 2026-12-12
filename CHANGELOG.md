@@ -4,6 +4,14 @@ All release notes are written in English.
 
 ---
 
+## [2.8.0] — 2026-12-12
+
+### Added
+- **Smart shuffle continues with all songs** — when shuffle has played every song in a category (a genre/language filter or a playlist), it now automatically continues with the rest of your library: first all songs you haven't heard yet, and only then the songs from the category again. The library is fetched in the background during the last song, so the switch is seamless. Local music is never mixed with the cloud library.
+- **Setting: Continue with all songs** — under Settings → Playback you can turn this off; shuffle then reshuffles the category and starts over. On by default.
+
+---
+
 ## [2.7.1] — 2026-11-25
 
 ### Fixed

@@ -105,6 +105,13 @@ class _CrossfadeTile extends StatelessWidget {
     return Column(
       children: [
         SwitchListTile(
+          secondary: const Icon(Icons.shuffle),
+          title: Text(l10n.shuffleContinueAll),
+          subtitle: Text(l10n.shuffleContinueAllSubtitle),
+          value: player.shuffleContinueAll,
+          onChanged: (v) => player.setShuffleContinueAll(v),
+        ),
+        SwitchListTile(
           secondary: const Icon(Icons.graphic_eq),
           title: Text(l10n.crossfade),
           subtitle: Text(l10n.crossfadeSubtitle),

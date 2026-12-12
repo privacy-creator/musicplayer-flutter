@@ -33,6 +33,8 @@
   "tooltipSleepTimer": "Slaaptimer",
   "sleepTimerOff": "Timer uitzetten",
   "playbackSection": "Afspelen",
+  "shuffleContinueAll": "Doorgaan met alle nummers",
+  "shuffleContinueAllSubtitle": "Als shuffle alle nummers uit een categorie heeft afgespeeld, ga verder met je hele bibliotheek",
   "crossfade": "Crossfade",
   "crossfadeSubtitle": "Faded het einde van een nummer uit en het volgende in",
   "crossfadeDuration": "Crossfade-duur",

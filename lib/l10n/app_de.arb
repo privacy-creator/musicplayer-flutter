@@ -33,6 +33,8 @@
   "tooltipSleepTimer": "Einschlaftimer",
   "sleepTimerOff": "Timer ausschalten",
   "playbackSection": "Wiedergabe",
+  "shuffleContinueAll": "Mit allen Titeln fortfahren",
+  "shuffleContinueAllSubtitle": "Wenn die Zufallswiedergabe alle Titel einer Kategorie gespielt hat, mit der ganzen Bibliothek weitermachen",
   "crossfade": "Crossfade",
   "crossfadeSubtitle": "Blendet das Ende eines Titels aus und den nächsten ein",
   "crossfadeDuration": "Crossfade-Dauer",

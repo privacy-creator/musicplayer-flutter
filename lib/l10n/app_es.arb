@@ -33,6 +33,8 @@
   "tooltipSleepTimer": "Temporizador de apagado",
   "sleepTimerOff": "Desactivar temporizador",
   "playbackSection": "Reproducción",
+  "shuffleContinueAll": "Continuar con todas las canciones",
+  "shuffleContinueAllSubtitle": "Cuando el modo aleatorio haya reproducido todas las canciones de una categoría, continuar con toda tu biblioteca",
   "crossfade": "Crossfade",
   "crossfadeSubtitle": "Atenúa el final de una canción y sube el volumen de la siguiente",
   "crossfadeDuration": "Duración del crossfade",

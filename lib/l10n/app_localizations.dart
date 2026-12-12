@@ -259,6 +259,18 @@ abstract class AppL10n {
   /// **'Playback'**
   String get playbackSection;
 
+  /// No description provided for @shuffleContinueAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with all songs'**
+  String get shuffleContinueAll;
+
+  /// No description provided for @shuffleContinueAllSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When shuffle has played every song in a category, continue with your whole library'**
+  String get shuffleContinueAllSubtitle;
+
   /// No description provided for @crossfade.
   ///
   /// In en, this message translates to:

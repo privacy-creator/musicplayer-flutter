@@ -14,6 +14,7 @@ import 'history_service.dart';
 import 'recently_played_service.dart';
 
 const _shuffleKey = 'shuffle_mode';
+const _shuffleContinueAllKey = 'shuffle_continue_all';
 const _crossfadeEnabledKey = 'crossfade_enabled';
 const _crossfadeSecondsKey = 'crossfade_seconds';
 const _defaultCrossfadeSeconds = 4;
@@ -23,6 +24,7 @@ class PlayerService extends ChangeNotifier {
   final DownloadService? _downloadService;
   final HistoryService? _historyService;
   final RecentlyPlayedService? _recentlyPlayedService;
+  final Future<List<Song>> Function()? _libraryLoader;
   final _rng = Random();
   final _errorController = StreamController<String>.broadcast();
 
@@ -44,6 +46,15 @@ class PlayerService extends ChangeNotifier {
   // echt teruggaat naar wat er speelde in plaats van een willekeurig nummer.
   final List<int> _history = [];
   static const _maxHistory = 100;
+
+  // Smart shuffle "doorgaan met alle nummers": zodra elk nummer uit de
+  // huidige categorie (genre-filter, playlist, ...) gespeeld is, schakelt
+  // shuffle automatisch over naar de hele bibliotheek.
+  bool shuffleContinueAll = true;
+  List<Song>? _library;
+  Future<List<Song>>? _libraryLoading;
+  // Ids van de categorie waarmee de shuffle begon (null = niet uitgebreid).
+  Set<int>? _expandedFrom;
 
   // Slaaptimer
   Timer? _sleepTimerTicker;
@@ -90,7 +101,9 @@ class PlayerService extends ChangeNotifier {
     DownloadService? downloadService,
     HistoryService? historyService,
     RecentlyPlayedService? recentlyPlayedService,
+    Future<List<Song>> Function()? libraryLoader,
   })  : _handler = handler ?? MusicAudioHandler(),
+        _libraryLoader = libraryLoader,
         _downloadService = downloadService,
         _historyService = historyService,
         _recentlyPlayedService = recentlyPlayedService {
@@ -117,6 +130,7 @@ class PlayerService extends ChangeNotifier {
     });
     _loadShuffleMode();
     _loadCrossfadeSettings();
+    _loadShuffleContinueAll();
     unawaited(_prepareFallbackArt());
   }
 
@@ -172,6 +186,69 @@ class PlayerService extends ChangeNotifier {
   Future<void> _saveShuffleMode() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_shuffleKey, _shuffleMode);
+  }
+
+  /// Whether the current shuffle has been widened to the whole library.
+  bool get shuffleExpandedToAll => _expandedFrom != null;
+
+  Future<void> _loadShuffleContinueAll() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getBool(_shuffleContinueAllKey);
+    if (saved != null && saved != shuffleContinueAll) {
+      shuffleContinueAll = saved;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setShuffleContinueAll(bool value) async {
+    shuffleContinueAll = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_shuffleContinueAllKey, value);
+  }
+
+  /// Haalt de volledige (cloud-)bibliotheek één keer op en houdt die vast.
+  Future<List<Song>> _ensureLibrary() {
+    final cached = _library;
+    if (cached != null && cached.isNotEmpty) return Future.value(cached);
+    final loader = _libraryLoader;
+    if (loader == null) return Future.value(const <Song>[]);
+    return _libraryLoading ??= loader()
+        .then((songs) => _library = songs)
+        .catchError((_) => <Song>[])
+        .whenComplete(() => _libraryLoading = null);
+  }
+
+  /// Breidt de shuffle uit naar de hele bibliotheek wanneer elk nummer uit de
+  /// huidige categorie gespeeld is. Geeft `true` als de zak opnieuw gevuld is.
+  Future<bool> _tryExpandToLibrary() async {
+    if (!shuffleContinueAll || _expandedFrom != null) return false;
+    // Lokale muziek blijft gescheiden van de cloud-bibliotheek.
+    if (_playlist.isEmpty || _playlist.any((s) => s.isLocal)) return false;
+    final library = await _ensureLibrary();
+    final categoryIds = {for (final s in _playlist) s.id};
+    final fresh = library.where((s) => !categoryIds.contains(s.id)).toList();
+    if (fresh.isEmpty) return false; // categorie was al de hele bibliotheek
+
+    final current = _playlist[_currentIndex];
+    final rest = library.where((s) => categoryIds.contains(s.id)).toList();
+    _playlist = [...fresh, ...rest];
+    // Oude indices kloppen niet meer met de nieuwe playlist.
+    _history.clear();
+    final idx = _playlist.indexWhere((s) => s.id == current.id);
+    _currentIndex = idx >= 0 ? idx : 0;
+    _expandedFrom = categoryIds;
+
+    // Eerst alle nog niet gehoorde nummers, pas daarna de categorie opnieuw.
+    final freshIdx = List.generate(fresh.length, (i) => i)..shuffle(_rng);
+    final restIdx = List.generate(rest.length, (i) => fresh.length + i)
+      ..shuffle(_rng);
+    if (restIdx.remove(_currentIndex)) restIdx.add(_currentIndex);
+    _shuffleBag
+      ..clear()
+      ..addAll(freshIdx)
+      ..addAll(restIdx);
+    return true;
   }
 
   /// Vult de shuffle-zak met alle playlist-indices, huidige index altijd achteraan.
@@ -242,6 +319,7 @@ class PlayerService extends ChangeNotifier {
     _playlist = playlist;
     _currentIndex = index;
     _history.clear();
+    _expandedFrom = null;
     if (_shuffleMode) {
       _shuffleBag.clear();
       _fillShuffleBag();
@@ -272,10 +350,18 @@ class PlayerService extends ChangeNotifier {
 
     int nextIdx;
     if (_shuffleMode) {
-      if (_shuffleBag.isEmpty) _fillShuffleBag();
-      nextIdx = _shuffleBag.removeAt(0);
       _history.add(_currentIndex);
       if (_history.length > _maxHistory) _history.removeAt(0);
+      if (_shuffleBag.isEmpty) {
+        // Categorie helemaal afgespeeld: door met alle nummers, anders opnieuw.
+        if (!await _tryExpandToLibrary()) _fillShuffleBag();
+      }
+      nextIdx = _shuffleBag.removeAt(0);
+      // Laatste nummer van de categorie: bibliotheek alvast ophalen zodat de
+      // overgang naar "alle nummers" direct gaat.
+      if (_shuffleBag.isEmpty && shuffleContinueAll && _expandedFrom == null) {
+        unawaited(_ensureLibrary());
+      }
     } else {
       nextIdx = (_currentIndex + 1) % _playlist.length;
     }
@@ -362,6 +448,7 @@ class PlayerService extends ChangeNotifier {
     _saveShuffleMode();
     _handler.updateShuffleState(true);
     _playlist = playlist;
+    _expandedFrom = null;
     final startIdx = _rng.nextInt(playlist.length);
     _currentIndex = startIdx;
     _fillShuffleBag();

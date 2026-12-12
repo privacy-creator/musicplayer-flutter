@@ -89,6 +89,13 @@ class AppL10nEn extends AppL10n {
   String get playbackSection => 'Playback';
 
   @override
+  String get shuffleContinueAll => 'Continue with all songs';
+
+  @override
+  String get shuffleContinueAllSubtitle =>
+      'When shuffle has played every song in a category, continue with your whole library';
+
+  @override
   String get crossfade => 'Crossfade';
 
   @override

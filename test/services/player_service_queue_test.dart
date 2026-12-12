@@ -203,6 +203,46 @@ void main() {
     });
   });
 
+  group('smart shuffle - doorgaan met alle nummers', () {
+    final library = List.generate(8, (i) => makeSong(i + 1));
+    final category = library.sublist(0, 3);
+
+    PlayerService makeService() => PlayerService(
+          handler: MusicAudioHandler(player: mockPlayer),
+          libraryLoader: () async => library,
+        );
+
+    test('na de hele categorie volgen eerst alle andere nummers', () async {
+      final s = makeService();
+      await s.shufflePlay(category);
+      for (var i = 0; i < category.length - 1; i++) {
+        await s.playNext();
+      }
+      expect(s.shuffleExpandedToAll, isFalse);
+
+      final next = <int>{};
+      for (var i = 0; i < library.length - category.length; i++) {
+        await s.playNext();
+        next.add(s.currentSong!.id);
+      }
+      expect(s.shuffleExpandedToAll, isTrue);
+      expect(next, {for (final x in library.sublist(3)) x.id});
+      s.dispose();
+    });
+
+    test('uitgeschakeld: categorie begint opnieuw', () async {
+      final s = makeService();
+      await s.setShuffleContinueAll(false);
+      await s.shufflePlay(category);
+      for (var i = 0; i < category.length * 2; i++) {
+        await s.playNext();
+        expect(category.map((x) => x.id), contains(s.currentSong!.id));
+      }
+      expect(s.shuffleExpandedToAll, isFalse);
+      s.dispose();
+    });
+  });
+
   group('upcomingInPlaylist - sequentieel', () {
     test('geeft volgende nummers in volgorde', () async {
       await service.playSong(songs[0], songs, 0);
