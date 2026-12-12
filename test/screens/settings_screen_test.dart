@@ -325,7 +325,10 @@ void main() {
           _buildSettings(theme, lang, trans, dl, update));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(SwitchListTile, 'Song list cache'));
+      final cacheTile = find.widgetWithText(SwitchListTile, 'Song list cache');
+      await tester.ensureVisible(cacheTile);
+      await tester.pumpAndSettle();
+      await tester.tap(cacheTile);
       await tester.pumpAndSettle();
 
       final prefs = await SharedPreferences.getInstance();
@@ -343,7 +346,10 @@ void main() {
           _buildSettings(theme, lang, trans, dl, update));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(SwitchListTile, 'Song list cache'));
+      final cacheTile = find.widgetWithText(SwitchListTile, 'Song list cache');
+      await tester.ensureVisible(cacheTile);
+      await tester.pumpAndSettle();
+      await tester.tap(cacheTile);
       await tester.pumpAndSettle();
 
       final prefs = await SharedPreferences.getInstance();
